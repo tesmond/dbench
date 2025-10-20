@@ -4,10 +4,28 @@ mod controller;
 
 use tokio::sync::mpsc;
 use controller::app_controller::DbenchApp;
+use image::GenericImageView;
 
-fn main() -> eframe::Result<()> {
+#[tokio::main]
+async fn main() -> eframe::Result<()> {
     let (result_tx, result_rx) = mpsc::unbounded_channel();
-    let options = eframe::NativeOptions::default();
+    
+    // Load application icon
+    let icon = image::open("icon.png").expect("Failed to load icon");
+    let (width, height) = icon.dimensions();
+    let rgba = icon.to_rgba8();
+    let icon_data = egui::IconData {
+        rgba: rgba.into_raw(),
+        width,
+        height,
+    };
+    
+    let options = eframe::NativeOptions {
+        viewport: egui::ViewportBuilder::default()
+            .with_icon(icon_data),
+        ..Default::default()
+    };
+    
     eframe::run_native(
         "dbench",
         options,
